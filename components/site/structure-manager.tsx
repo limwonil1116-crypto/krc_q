@@ -516,6 +516,12 @@ export function StructureManager({
                         >
                           ▶ 영상 미리보기
                         </Link>
+                        <Link
+                          href={`${structureBase}/${s.id}/inspection`}
+                          className="whitespace-nowrap rounded-md bg-[#002A80] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#001A5E]"
+                        >
+                          📋 검측요청서
+                        </Link>
                       </div>
                     </>
                   )}

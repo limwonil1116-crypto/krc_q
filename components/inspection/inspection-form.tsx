@@ -67,6 +67,7 @@ export function InspectionForm({
   backHref,
   initialSubTypeId,
   autoFill,
+  requesters,
 }: {
   siteId: string;
   siteStructureId: string;
@@ -83,6 +84,7 @@ export function InspectionForm({
   backHref: string;
   initialSubTypeId?: string;
   autoFill?: boolean;
+  requesters?: { id: string; name: string; role: string }[];
 }) {
   const router = useRouter();
 
@@ -95,6 +97,7 @@ export function InspectionForm({
 
   const [selectedDate, setSelectedDate] = useState(initialDate || dates[0] || "");
   const [subTypeId, setSubTypeId] = useState(initialSubTypeId || "");
+  const [requesterId, setRequesterId] = useState("");
   const [form, setForm] = useState({
     locationWork: typeName || "",
     inspectionPart: "",
@@ -436,13 +439,9 @@ export function InspectionForm({
             onChange={(e) => {
               const rid = e.target.value;
               if (rid === "__new__") {
-                router.push(
-                  `/contractor/sites/${siteId}/structures/${siteStructureId}/inspection`
-                );
+                router.push(`${backHref}/inspection`);
               } else if (rid) {
-                router.push(
-                  `/contractor/sites/${siteId}/structures/${siteStructureId}/inspection?reqId=${rid}`
-                );
+                router.push(`${backHref}/inspection?reqId=${rid}`);
               }
             }}
             className="w-full rounded-md border border-neutral-300 bg-white px-2 py-2 text-sm"
@@ -518,6 +517,32 @@ export function InspectionForm({
             placeholder="예: 구조물터파기"
           />
         </div>
+        {requesters && requesters.length > 0 && (
+          <div>
+            <label className={labelCls}>요청자 선택 (발주처 대행 작성 — 현장 참여자에서 선택)</label>
+            <select
+              className={inputCls}
+              value={requesterId}
+              onChange={(e) => {
+                const rid = e.target.value;
+                setRequesterId(rid);
+                const r = requesters.find((x) => x.id === rid);
+                if (r) setForm((f) => ({ ...f, contractorAgentName: r.name }));
+              }}
+            >
+              <option value="">직접 입력 / 선택 안 함</option>
+              {requesters.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                  {r.role ? ` (${r.role})` : ""}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-neutral-500">
+              선택하면 아래 현장대리인 칸에 자동 입력됩니다. 목록에 없으면 현장대리인에 직접 입력하세요.
+            </p>
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className={labelCls}>점검 직원</label>
